@@ -141,6 +141,7 @@
 
   "panel.title": "Kanban Board",
   "panel.noWorkspace": "No workspace folder open",
+  "panel.duplicateIds": "Duplicate card IDs found: {ids}. All of these cards are shown on the board; their files were not changed.",
   "panel.deleteFailed": "Failed to delete feature: {error}",
   "panel.archiveConfirmOne": "Archive 1 card from this list? They will be moved to the \"archived\" folder.",
   "panel.archiveConfirmOther": "Archive {count} cards from this list? They will be moved to the \"archived\" folder.",

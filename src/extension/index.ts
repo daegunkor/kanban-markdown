@@ -7,6 +7,7 @@ import { DEFAULT_COLUMNS, generateFeatureFilename } from '../shared/types'
 import { serializeFeature } from '../shared/featureFrontmatter'
 import type { Feature, FeatureStatus, Priority, KanbanColumn } from '../shared/types'
 import { ensureStatusSubfolders, getFeatureFilePath } from './featureFileUtils'
+import { createFeatureFile } from './featureIds'
 import { t, loadBundle } from './l10n'
 
 interface StatusQuickPickItem extends vscode.QuickPickItem {
@@ -88,11 +89,18 @@ async function createFeatureFromPrompts(): Promise<void> {
     labels: [],
     order: generateKeyBetween(null, null),
     content,
-    filePath: getFeatureFilePath(featuresDir, status, filename)
+    filePath: ''
   }
 
-  const fileContent = serializeFeature(feature)
-  await vscode.workspace.fs.writeFile(vscode.Uri.file(feature.filePath), new TextEncoder().encode(fileContent))
+  // The ID is unique across every folder, and the exclusive write never replaces a file.
+  const created = await createFeatureFile(
+    featuresDir,
+    filename,
+    id => getFeatureFilePath(featuresDir, status, id),
+    (id, filePath) => serializeFeature({ ...feature, id, filePath })
+  )
+  feature.id = created.id
+  feature.filePath = created.filePath
 
   // Open the created file
   const document = await vscode.workspace.openTextDocument(feature.filePath)

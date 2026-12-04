@@ -141,6 +141,7 @@
 
   "panel.title": "Tablero Kanban",
   "panel.noWorkspace": "No hay carpeta de trabajo abierta",
+  "panel.duplicateIds": "Se encontraron ID de tarjeta duplicados: {ids}. Todas estas tarjetas se muestran en el tablero; sus archivos no se modificaron.",
   "panel.deleteFailed": "Error al eliminar la función: {error}",
   "panel.archiveConfirmOne": "¿Archivar 1 tarjeta de esta lista? Se moverá a la carpeta \"archived\".",
   "panel.archiveConfirmOther": "¿Archivar {count} tarjetas de esta lista? Se moverán a la carpeta \"archived\".",

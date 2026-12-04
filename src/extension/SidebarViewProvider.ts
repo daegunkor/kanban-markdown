@@ -2,6 +2,7 @@ import * as vscode from 'vscode'
 import * as crypto from 'crypto'
 import * as path from 'path'
 import { getTitleFromContent } from '../shared/types'
+import { disambiguateFeatureIds } from './featureIds'
 import type { FeatureStatus, Priority, KanbanColumn } from '../shared/types'
 import { KanbanPanel } from './KanbanPanel'
 import { t } from './l10n'
@@ -167,7 +168,7 @@ export class SidebarViewProvider implements vscode.WebviewViewProvider {
       return
     }
 
-    const features: SidebarFeature[] = []
+    const features: (SidebarFeature & { filePath: string })[] = []
 
     // Load root-level files (non-done statuses)
     try {
@@ -178,7 +179,7 @@ export class SidebarViewProvider implements vscode.WebviewViewProvider {
         try {
           const content = new TextDecoder().decode(await vscode.workspace.fs.readFile(vscode.Uri.file(filePath)))
           const parsed = this._parseFrontmatter(content, file)
-          if (parsed) features.push(parsed)
+          if (parsed) features.push({ ...parsed, filePath })
         } catch {
           // Skip unreadable files
         }
@@ -197,7 +198,7 @@ export class SidebarViewProvider implements vscode.WebviewViewProvider {
         try {
           const content = new TextDecoder().decode(await vscode.workspace.fs.readFile(vscode.Uri.file(filePath)))
           const parsed = this._parseFrontmatter(content, file)
-          if (parsed) features.push(parsed)
+          if (parsed) features.push({ ...parsed, filePath })
         } catch {
           // Skip unreadable files
         }
@@ -206,6 +207,8 @@ export class SidebarViewProvider implements vscode.WebviewViewProvider {
       // done/ subfolder may not exist
     }
 
+    // Same in-memory IDs as the board, so opening a card with a duplicated ID opens that card.
+    disambiguateFeatureIds(features)
     this._features = features
   }
 

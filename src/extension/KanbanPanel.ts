@@ -5,6 +5,7 @@ import { generateKeyBetween, generateNKeysBetween } from 'fractional-indexing'
 import { getTitleFromContent, generateFeatureFilename } from '../shared/types'
 import type { Feature, FeatureStatus, Priority, KanbanColumn, FeatureFrontmatter, CardDisplaySettings, FilenamePattern, BoardViewMode } from '../shared/types'
 import { ensureStatusSubfolders, moveFeatureFile, getFeatureFilePath, getStatusFromPath, fileExists } from './featureFileUtils'
+import { collectFeatureIds, createFeatureFile, disambiguateFeatureIds } from './featureIds'
 import { parseFeatureFile, reloadedFeatureFile, serializeFeature } from '../shared/featureFrontmatter'
 import { featureMatchesEpicLane } from '../shared/epicLane'
 import { resolveMarkdownLink } from './markdownLinks'
@@ -38,6 +39,7 @@ export class KanbanPanel {
   private _fileWatcher: vscode.FileSystemWatcher | undefined
   private _currentEditingFeatureId: string | null = null
   private _lastWrittenContent: string = ''
+  private _warnedDuplicateIds: string = ''
   private _migrating = false
   private _onDisposeCallbacks: (() => void)[] = []
 
@@ -531,6 +533,17 @@ export class KanbanPanel {
         }
       }
 
+      // Cards sharing an ID (older versions, hand-made files) all stay on the board under
+      // distinct in-memory IDs; the files are left as they are and the user is told once.
+      const duplicates = disambiguateFeatureIds(features)
+      const signature = duplicates.map(d => d.filePaths.join('|')).join('\n')
+      if (duplicates.length > 0 && signature !== this._warnedDuplicateIds) {
+        vscode.window.showWarningMessage(t('panel.duplicateIds', {
+          ids: duplicates.map(d => `${d.id} (${d.filePaths.map(p => path.relative(featuresDir, p)).join(', ')})`).join('; ')
+        }))
+      }
+      this._warnedDuplicateIds = signature
+
       this._features = features.sort((a, b) => (a.order < b.order ? -1 : a.order > b.order ? 1 : 0))
     } catch {
       this._features = []
@@ -578,17 +591,8 @@ export class KanbanPanel {
       ? generateKeyBetween(null, featuresInStatus.length > 0 ? featuresInStatus[0].order : null)
       : generateKeyBetween(featuresInStatus.length > 0 ? featuresInStatus[featuresInStatus.length - 1].order : null, null)
 
-    let filePath = getFeatureFilePath(featuresDir, data.status, filename)
-    let uniqueFilename = filename
-    let counter = 1
-    while (await fileExists(filePath)) {
-      uniqueFilename = `${filename}-${counter}`
-      filePath = getFeatureFilePath(featuresDir, data.status, uniqueFilename)
-      counter++
-    }
-
     const feature: Feature = {
-      id: uniqueFilename,
+      id: filename,
       status: data.status,
       priority: data.priority,
       assignee: data.assignee,
@@ -600,12 +604,18 @@ export class KanbanPanel {
       labels: data.labels,
       order: newOrder,
       content: data.content,
-      filePath
+      filePath: ''
     }
 
-    await vscode.workspace.fs.createDirectory(vscode.Uri.file(path.dirname(feature.filePath)))
-    const content = this._serializeFeature(feature)
-    await vscode.workspace.fs.writeFile(vscode.Uri.file(feature.filePath), new TextEncoder().encode(content))
+    // The ID is unique across every folder, and the exclusive write never replaces a file.
+    const created = await createFeatureFile(
+      featuresDir,
+      filename,
+      id => getFeatureFilePath(featuresDir, data.status, id),
+      (id, filePath) => this._serializeFeature({ ...feature, id, filePath })
+    )
+    feature.id = created.id
+    feature.filePath = created.filePath
 
     this._features.push(feature)
     this._sendFeaturesToWebview()
@@ -1074,6 +1084,8 @@ export class KanbanPanel {
     let renamed = 0
     let skipped = 0
 
+    const takenIds = await collectFeatureIds(featuresDir)
+
     this._migrating = true
     try {
       for (const feature of this._features) {
@@ -1085,14 +1097,12 @@ export class KanbanPanel {
 
         const newFilePath = getFeatureFilePath(featuresDir, feature.status, newFilename)
 
-        // Skip if target file already exists (collision)
-        try {
-          await vscode.workspace.fs.stat(vscode.Uri.file(newFilePath))
+        // Skip if the new name is already an ID or file name in any folder (collision)
+        if (takenIds.has(newFilename.toLowerCase())) {
           skipped++
           continue
-        } catch {
-          // Target doesn't exist — safe to proceed
         }
+        takenIds.add(newFilename.toLowerCase())
 
         const oldPath = feature.filePath
         feature.id = newFilename

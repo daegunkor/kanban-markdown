@@ -141,6 +141,7 @@
 
   "panel.title": "Quadro Kanban",
   "panel.noWorkspace": "Nenhuma pasta de trabalho aberta",
+  "panel.duplicateIds": "Foram encontrados IDs de cartão duplicados: {ids}. Todos estes cartões são mostrados no quadro; os ficheiros não foram alterados.",
   "panel.deleteFailed": "Falha ao eliminar funcionalidade: {error}",
   "panel.archiveConfirmOne": "Arquivar 1 cartão desta lista? Será movido para a pasta \"archived\".",
   "panel.archiveConfirmOther": "Arquivar {count} cartões desta lista? Serão movidos para a pasta \"archived\".",
