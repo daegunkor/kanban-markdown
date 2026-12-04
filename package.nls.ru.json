@@ -26,17 +26,11 @@
   "config.columns.id.description": "Уникальный идентификатор колонки (используется в поле status фронтматтера)",
   "config.columns.name.description": "Отображаемое название колонки",
   "config.columns.color.description": "Цвет заголовка колонки (в формате hex)",
-  "config.aiAgent.description": "ИИ-агент по умолчанию для функции «Собрать с ИИ».",
-  "config.aiAgent.claude": "Claude Code (Anthropic)",
-  "config.aiAgent.codex": "Codex (OpenAI)",
-  "config.aiAgent.copilot": "GitHub Copilot",
-  "config.aiAgent.opencode": "OpenCode",
   "config.showPriorityBadges.description": "Показывать значки приоритета на карточках задач.",
   "config.showAssignee.description": "Показывать исполнителя на карточках задач.",
   "config.showDueDate.description": "Показывать срок на карточках задач.",
   "config.showLabels.description": "Показывать метки на карточках задач и в редакторе.",
   "config.showEpic.description": "Показывать эпик (родительскую группу) на карточках задач и в редакторе.",
-  "config.showBuildWithAI.description": "Показывать кнопку «Собрать с ИИ» на карточках задач.",
   "config.showFileName.description": "Показывать имя исходного markdown-файла на карточках задач.",
   "config.compactMode.description": "Использовать компактный вид карточек, чтобы показать больше задач.",
   "config.addNewCardsToTop.description": "Если включено, новые карточки добавляются в начало колонки, а не в конец.",
@@ -48,6 +42,5 @@
   "config.language.es": "Испанский (Español)",
   "config.language.pt": "Португальский (Português)",
   "config.language.ru": "Русский",
-  "config.zoomLevel.description": "Масштаб канбан-доски (от 0,5 до 3).",
-  "config.aiAgent.cursor": "Cursor CLI"
+  "config.zoomLevel.description": "Масштаб канбан-доски (от 0,5 до 3)."
 }

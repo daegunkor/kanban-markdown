@@ -15,12 +15,6 @@
 [![CI](https://img.shields.io/github/actions/workflow/status/LachyFS/kanban-markdown-vscode-extension/ci.yml?label=CI&logo=github)](https://github.com/LachyFS/kanban-markdown-vscode-extension/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-[![Claude Code](https://img.shields.io/badge/Claude_Code-supported-f97316?logo=anthropic&logoColor=white)](https://docs.anthropic.com/en/docs/claude-code)
-[![Codex](https://img.shields.io/badge/Codex-supported-10a37f?logo=openai&logoColor=white)](https://github.com/openai/codex)
-[![GitHub Copilot](https://img.shields.io/badge/Copilot-supported-2b6cb0?logo=githubcopilot&logoColor=white)](https://github.com/features/copilot)
-[![OpenCode](https://img.shields.io/badge/OpenCode-supported-64748b)](https://github.com/opencode-ai/opencode)
-[![skills.sh](https://img.shields.io/badge/skills.sh-compatible-a855f7)](https://skills.sh)
-
 <img src="https://raw.githubusercontent.com/LachyFS/kanban-markdown-vscode-extension/main/docs/images/editor-view.png" alt="Editor View" width="800" />
 
 </div>
@@ -77,30 +71,6 @@ Each card is a markdown file with YAML frontmatter.
 - Native markdown mode — open files in VS Code's built-in editor instead
 - Follows your VS Code/Cursor theme (light & dark)
 
-## AI Agent Integration
-
-Cards include a "Build with AI" action that passes full feature context (title, priority, labels, description) to your preferred agent.
-
-| Agent | Modes |
-|-------|-------|
-| Claude Code | Default, Plan, Auto-edit, Full Auto |
-| Codex | Suggest, Auto-edit, Full Auto |
-| GitHub Copilot | Default |
-| OpenCode | Default |
-| Cursor CLI | Agent, Plan |
-
-Cursor CLI uses the `agent` command from the [official installation](https://cursor.com/docs/cli/installation), including native Windows installations.
-
-### Kanban Skill
-
-Give agents read/write access to your board from the terminal:
-
-```bash
-npx skills add https://github.com/LachyFS/kanban-skill
-```
-
-Compatible with Claude Code, Codex, OpenCode, and [skills.sh](https://skills.sh)-compatible agents. See [kanban-skill](https://github.com/LachyFS/kanban-skill) for details.
-
 ## File Format
 
 Features live in `.devtool/features/` by default, organized into subfolders by status.
@@ -134,12 +104,10 @@ Settings live under `kanban-markdown.*` in your VS Code/Cursor preferences.
 | `defaultPriority` | `medium` | Default priority for new features |
 | `defaultStatus` | `backlog` | Default status for new features |
 | `columns` | *see below* | Customize column IDs, names, and colors |
-| `aiAgent` | `claude` | AI agent for "Build with AI" (`claude`, `codex`, `copilot`, `opencode`, `cursor`) |
 | `showPriorityBadges` | `true` | Show priority badges on cards |
 | `showAssignee` | `true` | Show assignee on cards |
 | `showDueDate` | `true` | Show due date on cards |
 | `showLabels` | `true` | Show labels on cards and in editors |
-| `showBuildWithAI` | `true` | Show "Build with AI" button on cards |
 | `showFileName` | `false` | Show the source markdown filename on cards |
 | `compactMode` | `false` | Use compact card layout |
 | `addNewCardsToTop` | `false` | Add new cards to the top of the column |

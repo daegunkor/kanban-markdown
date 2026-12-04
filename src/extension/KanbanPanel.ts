@@ -3,14 +3,13 @@ import * as crypto from 'crypto'
 import * as path from 'path'
 import { generateKeyBetween, generateNKeysBetween } from 'fractional-indexing'
 import { getTitleFromContent, generateFeatureFilename } from '../shared/types'
-import type { Feature, FeatureStatus, Priority, KanbanColumn, FeatureFrontmatter, CardDisplaySettings, FilenamePattern, AIAgent, AIPermissionMode, BoardViewMode } from '../shared/types'
+import type { Feature, FeatureStatus, Priority, KanbanColumn, FeatureFrontmatter, CardDisplaySettings, FilenamePattern, BoardViewMode } from '../shared/types'
 import { ensureStatusSubfolders, moveFeatureFile, getFeatureFilePath, getStatusFromPath, fileExists } from './featureFileUtils'
 import { parseFeatureFile, reloadedFeatureFile, serializeFeature } from '../shared/featureFrontmatter'
 import { featureMatchesEpicLane } from '../shared/epicLane'
 import { resolveMarkdownLink } from './markdownLinks'
 import { normalizeZoomLevel } from '../shared/zoom'
 import { t, getBundle, getEffectiveLocale, reloadBundle, getAllDefaultColumnNames, getDefaultColumnNamesForLocale } from './l10n'
-import { getAITerminalOptions, buildFeaturePrompt, normalizeAIAgent, normalizeAIPermissionMode } from './aiTerminal'
 
 function normalizeEpic(value: string | null | undefined): string | null {
   const t = value?.trim()
@@ -197,9 +196,6 @@ export class KanbanPanel {
             break
           case 'deleteLabel':
             await this._deleteLabel(message.labelName)
-            break
-          case 'startWithAI':
-            await this._startWithAI(message.agent, message.permissionMode)
             break
         }
       },
@@ -957,41 +953,6 @@ export class KanbanPanel {
     this._sendFeaturesToWebview()
   }
 
-  private async _startWithAI(
-    agent?: AIAgent,
-    permissionMode?: AIPermissionMode
-  ): Promise<void> {
-    // Find the currently editing feature
-    const feature = this._features.find(f => f.id === this._currentEditingFeatureId)
-    if (!feature) {
-      vscode.window.showErrorMessage(t('panel.noFeatureSelected'))
-      return
-    }
-
-    // Parse title from the first # heading in content
-    const titleMatch = feature.content.match(/^#\s+(.+)$/m)
-    const title = titleMatch ? titleMatch[1].trim() : getTitleFromContent(feature.content)
-
-    const prompt = buildFeaturePrompt({
-      title,
-      priority: feature.priority,
-      labels: feature.labels,
-      content: feature.content,
-      filePath: feature.filePath
-    })
-
-    // Use provided agent or fall back to config
-    const config = vscode.workspace.getConfiguration('kanban-markdown')
-    const selectedAgent = normalizeAIAgent(agent || config.get<string>('aiAgent'))
-    const selectedPermissionMode = normalizeAIPermissionMode(permissionMode)
-    const launch = await getAITerminalOptions(selectedAgent, selectedPermissionMode, prompt)
-    const terminal = vscode.window.createTerminal({
-      ...launch,
-      cwd: vscode.workspace.workspaceFolders?.[0]?.uri.fsPath
-    })
-    terminal.show()
-  }
-
   private async _deleteLabel(labelName: string): Promise<void> {
     const trimmed = labelName.trim()
     if (!trimmed) return
@@ -1173,7 +1134,6 @@ export class KanbanPanel {
       showDueDate: config.get<boolean>('showDueDate', true),
       showLabels: config.get<boolean>('showLabels', true),
       showEpic: config.get<boolean>('showEpic', true),
-      showBuildWithAI: config.get<boolean>('showBuildWithAI', true) && !vscode.workspace.getConfiguration('chat').get<boolean>('disableAIFeatures', false),
       showFileName: config.get<boolean>('showFileName', false),
       compactMode: config.get<boolean>('compactMode', false),
       markdownEditorMode: config.get<boolean>('markdownEditorMode', false),

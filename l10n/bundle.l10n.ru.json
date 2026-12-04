@@ -29,7 +29,6 @@
   "property.labels": "Метки",
   "property.epic": "Эпик",
 
-  "editor.buildWithAI": "Собрать с ИИ",
   "editor.delete": "УДАЛИТЬ",
   "editor.open": "ОТКРЫТЬ",
   "editor.deleteConfirm": "Удалить?",
@@ -130,24 +129,6 @@
   "app.loading": "Загрузка...",
   "app.deleted": "Удалено: «{title}»",
 
-  "ai.claude": "Claude",
-  "ai.codex": "Codex",
-  "ai.copilot": "Copilot",
-  "ai.opencode": "OpenCode",
-  "ai.mode.default": "По умолчанию",
-  "ai.mode.plan": "План",
-  "ai.mode.autoEdit": "Автоправка",
-  "ai.mode.fullAuto": "Полный автомат",
-  "ai.mode.suggest": "Предложения",
-  "ai.mode.claude.default.description": "С подтверждениями",
-  "ai.mode.claude.plan.description": "Сначала составляет план",
-  "ai.mode.claude.autoEdit.description": "Автоматически принимает правки файлов",
-  "ai.mode.claude.fullAuto.description": "Пропускает все запросы подтверждения",
-  "ai.mode.codex.suggest.description": "Предлагает изменения",
-  "ai.mode.codex.autoEdit.description": "Автоматически принимает правки",
-  "ai.mode.codex.fullAuto.description": "Полная автоматизация",
-  "ai.mode.copilot.default.description": "Стандартный режим",
-  "ai.mode.opencode.default.description": "Стандартный режим",
 
   "ext.noWorkspace": "Нет открытой папки проекта",
   "ext.featureTitle": "Название задачи",
@@ -175,7 +156,6 @@
   "panel.keepExisting": "Оставить как есть",
   "panel.renameResult": "Переименовано файлов: {renamed}.",
   "panel.renameResultWithSkipped": "Переименовано файлов: {renamed}. Пропущено из-за конфликтов имён: {skipped}.",
-  "panel.noFeatureSelected": "Задача не выбрана",
   "panel.languageChanged": "Kanban Markdown: язык изменён. Обновить названия колонок?",
   "panel.updateColumns": "Обновить колонки",
   "panel.keepColumns": "Оставить текущие",
@@ -184,9 +164,5 @@
   "sidebar.newFeature": "Новая задача",
   "sidebar.overview": "Обзор",
   "sidebar.total": "{count} всего",
-  "sidebar.inProgress": "В работе",
-  "ai.cursor": "Cursor",
-  "ai.mode.agent": "Агент",
-  "ai.mode.cursor.agent.description": "Стандартный режим агента",
-  "ai.mode.cursor.plan.description": "Сначала составляет план"
+  "sidebar.inProgress": "В работе"
 }

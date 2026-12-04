@@ -207,25 +207,6 @@
             ]
           }
         },
-        "kanban-markdown.aiAgent": {
-          "type": "string",
-          "default": "claude",
-          "enum": [
-            "claude",
-            "codex",
-            "copilot",
-            "opencode",
-            "cursor"
-          ],
-          "enumDescriptions": [
-            "%config.aiAgent.claude%",
-            "%config.aiAgent.codex%",
-            "%config.aiAgent.copilot%",
-            "%config.aiAgent.opencode%",
-            "%config.aiAgent.cursor%"
-          ],
-          "description": "%config.aiAgent.description%"
-        },
         "kanban-markdown.showPriorityBadges": {
           "type": "boolean",
           "default": true,
@@ -250,11 +231,6 @@
           "type": "boolean",
           "default": true,
           "description": "%config.showEpic.description%"
-        },
-        "kanban-markdown.showBuildWithAI": {
-          "type": "boolean",
-          "default": true,
-          "description": "%config.showBuildWithAI.description%"
         },
         "kanban-markdown.showFileName": {
           "type": "boolean",

@@ -25,7 +25,7 @@ describe('configured editor statuses', () => {
       featureId: 'first', content: '# First\n\n![Image](image.png)', frontmatter,
       resourceBaseUri: 'https://file.vscode-resource.vscode-cdn.net/first/',
       onSave: vi.fn(), onClose: vi.fn(), onDelete: vi.fn(), onOpenFile: vi.fn(),
-      onOpenLink: vi.fn(), onStartWithAI: vi.fn()
+      onOpenLink: vi.fn()
     }
     const { rerender } = render(<FeatureEditor {...props} />)
     expect(screen.getByAltText('Image')).toHaveAttribute('src', `${props.resourceBaseUri}image.png`)
@@ -38,7 +38,7 @@ describe('configured editor statuses', () => {
     const onSave = vi.fn()
     render(<FeatureEditor featureId="custom" content="# Custom card" frontmatter={frontmatter}
       onSave={onSave} onClose={vi.fn()} onDelete={vi.fn()} onOpenFile={vi.fn()}
-      onOpenLink={vi.fn()} onStartWithAI={vi.fn()} />)
+      onOpenLink={vi.fn()} />)
     fireEvent.click(screen.getByRole('button', { name: 'Blocked custom' }))
     fireEvent.click(screen.getByRole('button', { name: 'Testing custom' }))
     fireEvent.keyDown(window, { key: 's', ctrlKey: true })

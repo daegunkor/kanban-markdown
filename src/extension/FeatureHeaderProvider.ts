@@ -3,7 +3,6 @@ import * as crypto from 'crypto'
 import * as path from 'path'
 import type { FeatureFrontmatter, EditorExtensionMessage, EditorWebviewMessage } from '../shared/editorTypes'
 import type { FeatureStatus, Priority } from '../shared/types'
-import { getAITerminalOptions, buildFeaturePrompt, normalizeAIAgent, normalizeAIPermissionMode } from './aiTerminal'
 
 /**
  * Provides a webview panel that shows feature metadata (frontmatter) as a header.
@@ -97,36 +96,6 @@ export class FeatureHeaderProvider implements vscode.WebviewViewProvider {
             await this._currentDocument.save()
           }
           break
-
-        case 'startWithAI': {
-          if (!this._currentDocument) return
-          await this._currentDocument.save()
-
-          const fullText = this._currentDocument.getText()
-          const { frontmatter: fm, content: docContent } = this._parseDocument(fullText)
-
-          // Parse title from the first # heading in content
-          const titleMatch = docContent.match(/^#\s+(.+)$/m)
-          const title = titleMatch ? titleMatch[1].trim() : 'Untitled'
-
-          const prompt = buildFeaturePrompt({
-            title,
-            priority: fm.priority,
-            labels: fm.labels,
-            content: docContent,
-            filePath: this._currentDocument.uri.fsPath
-          })
-
-          const agent = normalizeAIAgent(message.agent)
-          const permissionMode = normalizeAIPermissionMode(message.permissionMode)
-          const launch = await getAITerminalOptions(agent, permissionMode, prompt)
-          const terminal = vscode.window.createTerminal({
-            ...launch,
-            cwd: vscode.workspace.workspaceFolders?.[0]?.uri.fsPath
-          })
-          terminal.show()
-          break
-        }
       }
     })
 

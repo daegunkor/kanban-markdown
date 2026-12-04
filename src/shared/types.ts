@@ -4,10 +4,6 @@ export type Priority = 'critical' | 'high' | 'medium' | 'low'
 // Status IDs come from the workspace's configurable columns.
 export type FeatureStatus = string
 
-// AI agent types
-export type AIAgent = 'claude' | 'codex' | 'opencode' | 'copilot' | 'cursor'
-export type AIPermissionMode = 'default' | 'plan' | 'acceptEdits' | 'bypassPermissions'
-
 export interface Feature {
   id: string
   status: FeatureStatus
@@ -81,7 +77,6 @@ export interface CardDisplaySettings {
   showDueDate: boolean
   showLabels: boolean
   showEpic: boolean
-  showBuildWithAI: boolean
   showFileName: boolean
   compactMode: boolean
   markdownEditorMode: boolean
