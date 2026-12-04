@@ -59,3 +59,13 @@ export function serializeFeature(feature: Feature): string {
 
   return frontmatter + feature.content
 }
+
+/**
+ * The text a card file serializes to after being read back from disk. Parsing trims the
+ * body, so this, not the raw written text, is what a reload must be compared against to
+ * tell an external edit from our own write.
+ */
+export function reloadedFeatureFile(fileContent: string, filePath: string): string {
+  const feature = parseFeatureFile(fileContent, filePath)
+  return feature ? serializeFeature(feature) : fileContent
+}

@@ -592,6 +592,8 @@ export function FeatureEditor({
     if (editor && !editor.isDestroyed) {
       if (debounceRef.current) clearTimeout(debounceRef.current)
       debounceRef.current = null
+      // Reloading identical content would only reset the cursor and undo history.
+      if (!editor.isEmpty && getMarkdown(editor).trim() === content.trim()) return
       isInitialLoad.current = true
       editor.commands.setContent(content)
       // Allow a tick for the onUpdate from setContent to fire, then re-enable

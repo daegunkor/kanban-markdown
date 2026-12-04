@@ -5,7 +5,7 @@ import { generateKeyBetween, generateNKeysBetween } from 'fractional-indexing'
 import { getTitleFromContent, generateFeatureFilename } from '../shared/types'
 import type { Feature, FeatureStatus, Priority, KanbanColumn, FeatureFrontmatter, CardDisplaySettings, FilenamePattern, AIAgent, AIPermissionMode, BoardViewMode } from '../shared/types'
 import { ensureStatusSubfolders, moveFeatureFile, getFeatureFilePath, getStatusFromPath, fileExists } from './featureFileUtils'
-import { parseFeatureFile, serializeFeature } from '../shared/featureFrontmatter'
+import { parseFeatureFile, reloadedFeatureFile, serializeFeature } from '../shared/featureFrontmatter'
 import { featureMatchesEpicLane } from '../shared/epicLane'
 import { resolveMarkdownLink } from './markdownLinks'
 import { normalizeZoomLevel } from '../shared/zoom'
@@ -934,7 +934,9 @@ export class KanbanPanel {
 
     // Save to file
     const fileContent = this._serializeFeature(feature)
-    this._lastWrittenContent = fileContent
+    // Compare against what a reload of this file yields (parsing trims the body), otherwise
+    // an autosave ending in whitespace looks like an external edit and reloads the editor mid-typing.
+    this._lastWrittenContent = reloadedFeatureFile(fileContent, feature.filePath)
     await vscode.workspace.fs.writeFile(vscode.Uri.file(feature.filePath), new TextEncoder().encode(fileContent))
 
     // Only move file when crossing the done boundary
