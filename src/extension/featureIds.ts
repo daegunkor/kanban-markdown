@@ -1,8 +1,13 @@
 import { promises as fs } from 'fs'
 import * as path from 'path'
 
-/** Card IDs are compared case-insensitively: default macOS and Windows file systems are. */
-const key = (id: string): string => id.toLowerCase()
+/**
+ * The form two card IDs are compared in. Case is ignored because default macOS and Windows
+ * file systems ignore it. Unicode is normalized to NFC because the same Hangul or kana name
+ * can reach us decomposed (NFD) from a file name and composed from the frontmatter.
+ */
+export const idKey = (id: string): string => id.normalize('NFC').toLowerCase()
+const key = idKey
 
 /**
  * Every ID in use under the features directory, in every subfolder (done/, archived/, legacy

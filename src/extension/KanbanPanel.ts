@@ -5,7 +5,7 @@ import { generateKeyBetween, generateNKeysBetween } from 'fractional-indexing'
 import { getTitleFromContent, generateFeatureFilename } from '../shared/types'
 import type { Feature, FeatureStatus, Priority, KanbanColumn, FeatureFrontmatter, CardDisplaySettings, FilenamePattern, BoardViewMode } from '../shared/types'
 import { ensureStatusSubfolders, moveFeatureFile, getFeatureFilePath, getStatusFromPath, fileExists } from './featureFileUtils'
-import { collectFeatureIds, createFeatureFile, disambiguateFeatureIds } from './featureIds'
+import { collectFeatureIds, createFeatureFile, disambiguateFeatureIds, idKey } from './featureIds'
 import { parseFeatureFile, reloadedFeatureFile, serializeFeature } from '../shared/featureFrontmatter'
 import { featureMatchesEpicLane } from '../shared/epicLane'
 import { resolveMarkdownLink } from './markdownLinks'
@@ -1089,16 +1089,16 @@ export class KanbanPanel {
         const createdDate = new Date(feature.created)
         const newFilename = generateFeatureFilename(title, pattern, createdDate)
 
-        if (newFilename === feature.id) continue // no change needed
+        if (idKey(newFilename) === idKey(feature.id)) continue // no change needed
 
         const newFilePath = getFeatureFilePath(featuresDir, feature.status, newFilename)
 
         // Skip if the new name is already an ID or file name in any folder (collision)
-        if (takenIds.has(newFilename.toLowerCase())) {
+        if (takenIds.has(idKey(newFilename))) {
           skipped++
           continue
         }
-        takenIds.add(newFilename.toLowerCase())
+        takenIds.add(idKey(newFilename))
 
         const oldPath = feature.filePath
         feature.id = newFilename

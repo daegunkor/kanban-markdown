@@ -31,23 +31,51 @@ export function getTitleFromContent(content: string): string {
 
 export type FilenamePattern = 'name-date' | 'date-name' | 'name-datetime' | 'datetime-name'
 
-// Generate a filename-safe slug from a title
+const SLUG_MAX_CHARS = 50
+// Hangul, kana and CJK take 3 bytes each in UTF-8. With the date, time, ".md" and a
+// uniqueness suffix added, this keeps the whole file name under 100 bytes.
+const SLUG_MAX_BYTES = 72
+
+const utf8Length = (char: string): number => {
+  const code = char.codePointAt(0) ?? 0
+  return code < 0x80 ? 1 : code < 0x800 ? 2 : code < 0x10000 ? 3 : 4
+}
+
+/**
+ * A file-name-safe slug that keeps letters and digits of every script (Hangul, kana, CJK, ...).
+ * Everything else — spaces, punctuation, emoji, characters file systems reject — becomes a
+ * hyphen. Returns '' when nothing usable is left.
+ */
+export function slugifyTitle(title: string): string {
+  const cleaned = title
+    .normalize('NFC')
+    .toLowerCase()
+    .replace(/[^\p{L}\p{M}\p{N}]+/gu, '-')
+    .replace(/^-+|-+$/g, '')
+
+  let slug = ''
+  let bytes = 0
+  let chars = 0
+  for (const char of cleaned) {
+    bytes += utf8Length(char)
+    chars += 1
+    if (bytes > SLUG_MAX_BYTES || chars > SLUG_MAX_CHARS) break
+    slug += char
+  }
+  return slug.replace(/-+$/, '')
+}
+
+// Generate a filename from a title
 export function generateFeatureFilename(
   title: string,
   pattern: FilenamePattern = 'name-date',
   date: Date = new Date()
 ): string {
-  const slug = title
-    .toLowerCase()
-    .replace(/[^a-z0-9\s-]/g, '') // Remove special characters
-    .replace(/\s+/g, '-') // Replace spaces with hyphens
-    .replace(/-+/g, '-') // Replace multiple hyphens with single
-    .replace(/^-|-$/g, '') // Trim hyphens from start/end
-    .slice(0, 50) // Limit length
-
-  const safeSlug = slug || 'feature'
-  const dateStr = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
   const timeStr = `${String(date.getHours()).padStart(2, '0')}${String(date.getMinutes()).padStart(2, '0')}${String(date.getSeconds()).padStart(2, '0')}`
+  // A title with no letters or digits (only emoji, say) gets the time of creation, so cards
+  // made on one day do not all compete for the same name.
+  const safeSlug = slugifyTitle(title) || `card-${timeStr}`
+  const dateStr = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
 
   switch (pattern) {
     case 'date-name':     return `${dateStr}-${safeSlug}`

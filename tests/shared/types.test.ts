@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { generateFeatureFilename, getTitleFromContent } from '../../src/shared/types'
+import { generateFeatureFilename, getTitleFromContent, slugifyTitle } from '../../src/shared/types'
 
 // Fixed date injected into all filename tests: 2026-02-23 14:30:45
 const D = new Date(2026, 1, 23, 14, 30, 45)
@@ -60,11 +60,11 @@ describe('generateFeatureFilename', () => {
     })
 
     it('falls back to "feature" for an empty title', () => {
-      expect(generateFeatureFilename('', 'name-date', D)).toBe('feature-2026-02-23')
+      expect(generateFeatureFilename('', 'name-date', D)).toBe('card-143045-2026-02-23')
     })
 
     it('falls back to "feature" when title contains only special chars', () => {
-      expect(generateFeatureFilename('!@#$%', 'name-date', D)).toBe('feature-2026-02-23')
+      expect(generateFeatureFilename('!@#$%', 'name-date', D)).toBe('card-143045-2026-02-23')
     })
 
     it('preserves hyphens already in title', () => {
@@ -87,6 +87,71 @@ describe('generateFeatureFilename', () => {
       const early = new Date(2026, 0, 1, 1, 2, 3)
       expect(generateFeatureFilename('x', 'name-datetime', early)).toBe('x-2026-01-01-010203')
     })
+  })
+})
+
+// ---------------------------------------------------------------------------
+// slugifyTitle — non-Latin titles
+// ---------------------------------------------------------------------------
+
+describe('slugifyTitle', () => {
+  const bytes = (text: string): number => new TextEncoder().encode(text).length
+
+  it('keeps Hangul', () => {
+    expect(slugifyTitle('로그인 버그 수정')).toBe('로그인-버그-수정')
+    expect(generateFeatureFilename('로그인 버그 수정', 'name-date', D)).toBe('로그인-버그-수정-2026-02-23')
+  })
+
+  it('keeps kana and kanji', () => {
+    expect(slugifyTitle('ログイン画面の不具合を直す')).toBe('ログイン画面の不具合を直す')
+    expect(slugifyTitle('請求書 テンプレート(新)')).toBe('請求書-テンプレート-新')
+  })
+
+  it('keeps mixed Korean and English, lowercasing the Latin part', () => {
+    expect(slugifyTitle('HubSpot 연동: API 키 갱신 v2')).toBe('hubspot-연동-api-키-갱신-v2')
+  })
+
+  it('gives different titles different slugs where the old slug gave "feature" for all', () => {
+    expect(slugifyTitle('버그 수정')).not.toBe(slugifyTitle('로그인 개선'))
+  })
+
+  it('turns punctuation, emoji and characters file systems reject into single hyphens', () => {
+    expect(slugifyTitle('a/b\\c:d*e?f"g<h>i|j')).toBe('a-b-c-d-e-f-g-h-i-j')
+    expect(slugifyTitle('🚀 배포 🎉 준비!!')).toBe('배포-준비')
+    expect(slugifyTitle('  --앞뒤--  ')).toBe('앞뒤')
+  })
+
+  it('returns nothing for a title with no letters or digits, and the file name falls back to the time', () => {
+    expect(slugifyTitle('🚀🎉')).toBe('')
+    expect(generateFeatureFilename('🚀🎉', 'name-date', D)).toBe('card-143045-2026-02-23')
+    const later = new Date(2026, 1, 23, 14, 30, 46)
+    expect(generateFeatureFilename('🚀🎉', 'name-date', later)).not.toBe(generateFeatureFilename('🎉', 'name-date', D))
+  })
+
+  it('cuts a long Hangul title by bytes, on a character boundary, keeping the file name under 100 bytes', () => {
+    const long = '가나다라마바사아자차카타파하'.repeat(4) // 56 characters, 168 bytes
+    const slug = slugifyTitle(long)
+    expect(bytes(slug)).toBeLessThanOrEqual(72)
+    expect(long.startsWith(slug)).toBe(true)
+    expect(slug).toBe(slug.normalize('NFC'))
+    for (const pattern of ['name-date', 'date-name', 'name-datetime', 'datetime-name'] as const) {
+      expect(bytes(`${generateFeatureFilename(long, pattern, D)}-99.md`)).toBeLessThan(100)
+    }
+  })
+
+  it('does not end a cut slug with a hyphen', () => {
+    expect(slugifyTitle(`${'가'.repeat(23)} 나다라`)).toBe('가'.repeat(23))
+  })
+
+  it('treats decomposed (NFD) and composed (NFC) input as the same title', () => {
+    expect(slugifyTitle('한글 제목'.normalize('NFD'))).toBe('한글-제목')
+    expect(slugifyTitle('Café déjà')).toBe(slugifyTitle('Café déjà'.normalize('NFD')))
+  })
+
+  it('keeps every filename pattern', () => {
+    expect(generateFeatureFilename('버그 수정', 'date-name', D)).toBe('2026-02-23-버그-수정')
+    expect(generateFeatureFilename('버그 수정', 'name-datetime', D)).toBe('버그-수정-2026-02-23-143045')
+    expect(generateFeatureFilename('버그 수정', 'datetime-name', D)).toBe('2026-02-23-143045-버그-수정')
   })
 })
 

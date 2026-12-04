@@ -60,15 +60,45 @@ describe('card ID creation', () => {
     await expectAllUnique(3)
   })
 
-  it('2. separates titles that slug to the same name, including non-Latin titles', async () => {
-    expect((await create('A/B')).id).toBe('ab-2026-12-04')
-    expect((await create('AB')).id).toBe('ab-2026-12-04-2')
+  it('2. separates titles that slug to the same name', async () => {
+    expect((await create('A/B')).id).toBe('a-b-2026-12-04')
+    expect((await create('A B')).id).toBe('a-b-2026-12-04-2')
     expect((await create('Fix: bug')).id).toBe('fix-bug-2026-12-04')
     expect((await create('Fix bug')).id).toBe('fix-bug-2026-12-04-2')
-    // The slug keeps only a-z0-9, so every Korean title becomes "feature".
-    expect((await create('버그 수정')).id).toBe('feature-2026-12-04')
-    expect((await create('로그인 개선')).id).toBe('feature-2026-12-04-2')
-    await expectAllUnique(6)
+    await expectAllUnique(4)
+  })
+
+  it('2b. names Korean and Japanese cards after their titles', async () => {
+    // These all used to be "feature-2026-12-04".
+    expect((await create('버그 수정')).id).toBe('버그-수정-2026-12-04')
+    expect((await create('로그인 개선')).id).toBe('로그인-개선-2026-12-04')
+    expect((await create('請求書の修正')).id).toBe('請求書の修正-2026-12-04')
+    expect((await create('버그 수정')).id).toBe('버그-수정-2026-12-04-2')
+    await expectAllUnique(4)
+    for (const [id, fileName] of await cardsOnDisk()) expect(fileName.normalize('NFC')).toBe(id)
+  })
+
+  it('2c. matches a file name stored decomposed (NFD) against a composed ID', async () => {
+    // macOS tools can hand back or store Hangul file names decomposed.
+    const id = '버그-수정-2026-12-04'
+    await put(`${id.normalize('NFD')}.md`, id)
+    const taken = await collectFeatureIds(dir)
+    expect(taken.size).toBe(1)
+    expect((await create('버그 수정')).id).toBe(`${id}-2`)
+    // One card whose file name and id differ only by normalization is not a duplicate.
+    const cards = [{ id, filePath: path.join(dir, `${id.normalize('NFD')}.md`) }]
+    expect(disambiguateFeatureIds(cards)).toEqual([])
+    // Two cards with the same id in different normalizations are.
+    const pair = [{ id, filePath: '/f/a.md' }, { id: id.normalize('NFD'), filePath: '/f/b.md' }]
+    expect(disambiguateFeatureIds(pair)).toHaveLength(1)
+    expect(pair[0].id).not.toBe(pair[1].id)
+  })
+
+  it('2d. leaves existing feature-<date> cards alone and does not reuse their name', async () => {
+    await put('feature-2026-12-04.md', 'feature-2026-12-04', '# 예전 카드')
+    const before = await fs.readFile(path.join(dir, 'feature-2026-12-04.md'), 'utf8')
+    expect((await create('예전 카드')).id).toBe('예전-카드-2026-12-04')
+    expect(await fs.readFile(path.join(dir, 'feature-2026-12-04.md'), 'utf8')).toBe(before)
   })
 
   it('3. sees IDs in done/, archived/ and any other subfolder', async () => {
