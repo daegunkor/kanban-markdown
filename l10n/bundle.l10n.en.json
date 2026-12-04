@@ -24,7 +24,6 @@
 
   "property.status": "Status",
   "property.priority": "Priority",
-  "property.assignee": "Assignee",
   "property.dueDate": "Due date",
   "property.labels": "Labels",
   "property.epic": "Epic",
@@ -38,7 +37,6 @@
   "editor.deleteTicket": "Delete ticket",
   "editor.startWriting": "Start writing...",
   "editor.addLabels": "Add labels...",
-  "editor.noAssignee": "No assignee",
   "editor.noEpic": "No epic",
 
   "create.title": "Create Feature",
@@ -49,8 +47,6 @@
 
   "toolbar.search": "Search features...",
   "toolbar.allPriorities": "All Priorities",
-  "toolbar.allAssignees": "All Assignees",
-  "toolbar.unassigned": "Unassigned",
   "toolbar.allLabels": "All Labels",
   "toolbar.unlabeled": "Unlabeled",
   "toolbar.labelsGroup": "Labels",

@@ -80,7 +80,6 @@ async function createFeatureFromPrompts(): Promise<void> {
     id: filename,
     status,
     priority,
-    assignee: null,
     epic: null,
     dueDate: null,
     created: now,

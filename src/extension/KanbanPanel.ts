@@ -21,7 +21,6 @@ interface CreateFeatureData {
   status: FeatureStatus
   priority: Priority
   content: string
-  assignee: string | null
   epic: string | null
   dueDate: string | null
   labels: string[]
@@ -595,7 +594,6 @@ export class KanbanPanel {
       id: filename,
       status: data.status,
       priority: data.priority,
-      assignee: data.assignee,
       epic: normalizeEpic(data.epic),
       dueDate: data.dueDate,
       created: now,
@@ -893,7 +891,6 @@ export class KanbanPanel {
       id: feature.id,
       status: feature.status,
       priority: feature.priority,
-      assignee: feature.assignee,
       epic: feature.epic,
       dueDate: feature.dueDate,
       created: feature.created,
@@ -929,7 +926,6 @@ export class KanbanPanel {
     feature.content = content
     feature.status = frontmatter.status
     feature.priority = frontmatter.priority
-    feature.assignee = frontmatter.assignee
     feature.epic = normalizeEpic(frontmatter.epic)
     feature.dueDate = frontmatter.dueDate
     feature.labels = frontmatter.labels
@@ -1140,7 +1136,6 @@ export class KanbanPanel {
     const columns = config.get<KanbanColumn[]>('columns', defaultColumns)
     const settings: CardDisplaySettings = {
       showPriorityBadges: config.get<boolean>('showPriorityBadges', true),
-      showAssignee: config.get<boolean>('showAssignee', true),
       showDueDate: config.get<boolean>('showDueDate', true),
       showLabels: config.get<boolean>('showLabels', true),
       showEpic: config.get<boolean>('showEpic', true),

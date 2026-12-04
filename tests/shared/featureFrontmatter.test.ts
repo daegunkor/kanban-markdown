@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import type { Feature } from '../../src/shared/types'
-import { parseFeatureFile, serializeFeature } from '../../src/shared/featureFrontmatter'
+import { extraFrontmatterLines, parseFeatureFile, serializeFeature } from '../../src/shared/featureFrontmatter'
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -13,7 +13,6 @@ function makeFeature(overrides: Partial<Feature> = {}): Feature {
     id: 'abc-123',
     status: 'in-progress',
     priority: 'high',
-    assignee: 'foo',
     epic: null,
     dueDate: '2026-03-01',
     created: '2026-02-23T10:00:00.000Z',
@@ -32,7 +31,6 @@ function makeFrontmatter(overrides: Record<string, string> = {}): string {
     id: '"abc-123"',
     status: '"in-progress"',
     priority: '"high"',
-    assignee: '"foo"',
     epic: 'null',
     dueDate: '"2026-03-01"',
     created: '"2026-02-23T10:00:00.000Z"',
@@ -59,7 +57,6 @@ describe('parseFeatureFile', () => {
     expect(feature!.id).toBe('abc-123')
     expect(feature!.status).toBe('in-progress')
     expect(feature!.priority).toBe('high')
-    expect(feature!.assignee).toBe('foo')
     expect(feature!.epic).toBeNull()
     expect(feature!.dueDate).toBe('2026-03-01')
     expect(feature!.completedAt).toBeNull()
@@ -85,12 +82,6 @@ describe('parseFeatureFile', () => {
   })
 
   describe('null / missing field handling', () => {
-    it('returns null assignee when frontmatter value is null', () => {
-      const content = makeFrontmatter({ assignee: 'null' }) + ''
-      const feature = parseFeatureFile(content, FIXTURE_PATH)!
-      expect(feature.assignee).toBeNull()
-    })
-
     it('returns null dueDate when frontmatter value is null', () => {
       const content = makeFrontmatter({ dueDate: 'null' }) + ''
       expect(parseFeatureFile(content, FIXTURE_PATH)!.dueDate).toBeNull()
@@ -173,8 +164,7 @@ describe('serializeFeature', () => {
   })
 
   it('writes null fields as literal null (not quoted "null")', () => {
-    const output = serializeFeature(makeFeature({ assignee: null, dueDate: null, completedAt: null }))
-    expect(output).toContain('assignee: null')
+    const output = serializeFeature(makeFeature({ dueDate: null, completedAt: null }))
     expect(output).toContain('epic: null')
     expect(output).toContain('dueDate: null')
     expect(output).toContain('completedAt: null')
@@ -219,7 +209,6 @@ describe('round-trip: serializeFeature → parseFeatureFile', () => {
     expect(recovered!.id).toBe(original.id)
     expect(recovered!.status).toBe(original.status)
     expect(recovered!.priority).toBe(original.priority)
-    expect(recovered!.assignee).toBe(original.assignee)
     expect(recovered!.epic).toBe(original.epic)
     expect(recovered!.dueDate).toBe(original.dueDate)
     expect(recovered!.created).toBe(original.created)
@@ -232,10 +221,9 @@ describe('round-trip: serializeFeature → parseFeatureFile', () => {
   })
 
   it('round-trips a feature with all nullable fields set to null', () => {
-    const original = makeFeature({ assignee: null, dueDate: null, completedAt: null, labels: [] })
+    const original = makeFeature({ dueDate: null, completedAt: null, labels: [] })
     const recovered = parseFeatureFile(serializeFeature(original), original.filePath)!
 
-    expect(recovered.assignee).toBeNull()
     expect(recovered.dueDate).toBeNull()
     expect(recovered.completedAt).toBeNull()
     expect(recovered.labels).toEqual([])
@@ -245,5 +233,58 @@ describe('round-trip: serializeFeature → parseFeatureFile', () => {
     const original = makeFeature({ status: 'done', completedAt: '2026-02-28T18:00:00.000Z' })
     const recovered = parseFeatureFile(serializeFeature(original), original.filePath)!
     expect(recovered.completedAt).toBe('2026-02-28T18:00:00.000Z')
+  })
+})
+
+// ---------------------------------------------------------------------------
+// Unmanaged frontmatter keys
+// ---------------------------------------------------------------------------
+
+describe('frontmatter keys the extension does not manage', () => {
+  const file = [
+    '---',
+    'id: "abc-123"',
+    'status: "todo"',
+    'priority: "high"',
+    'assignee: "john"',
+    'epic: null',
+    'dueDate: null',
+    'created: "2026-02-23T10:00:00.000Z"',
+    'modified: "2026-02-24T12:00:00.000Z"',
+    'completedAt: null',
+    'labels: ["a"]',
+    'order: "a1"',
+    '# written by hand',
+    'reviewers:',
+    '  - alice',
+    '  - bob',
+    'estimate: 3',
+    '---',
+    '# Title'
+  ].join('\n')
+
+  it('ignores a leftover assignee when reading', () => {
+    const feature = parseFeatureFile(file, FIXTURE_PATH)!
+    expect('assignee' in feature).toBe(false)
+    expect(feature.labels).toEqual(['a'])
+    expect(feature.order).toBe('a1')
+  })
+
+  it('writes assignee and other unknown keys back unchanged, with their nested lines', () => {
+    const feature = parseFeatureFile(file, FIXTURE_PATH)!
+    feature.status = 'done'
+    feature.content = '# Title\n\nedited'
+    const saved = serializeFeature(feature)
+    for (const line of ['assignee: "john"', '# written by hand', 'reviewers:\n  - alice\n  - bob', 'estimate: 3']) {
+      expect(saved).toContain(line)
+    }
+    expect(saved).toContain('status: "done"')
+    // Saving again does not duplicate or reorder them.
+    expect(serializeFeature(parseFeatureFile(saved, FIXTURE_PATH)!)).toBe(saved)
+    expect(saved.match(/assignee:/g)).toHaveLength(1)
+  })
+
+  it('does not treat managed keys or their values as extra', () => {
+    expect(extraFrontmatterLines('id: "x"\nlabels:\n  - a\nfoo: 1\n\nstatus: "todo"')).toEqual(['foo: 1'])
   })
 })

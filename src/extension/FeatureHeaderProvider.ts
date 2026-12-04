@@ -1,4 +1,5 @@
 import * as vscode from 'vscode'
+import { extraFrontmatterLines } from '../shared/featureFrontmatter'
 import * as crypto from 'crypto'
 import * as path from 'path'
 import type { FeatureFrontmatter, EditorExtensionMessage, EditorWebviewMessage } from '../shared/editorTypes'
@@ -167,8 +168,8 @@ export class FeatureHeaderProvider implements vscode.WebviewViewProvider {
   private async _updateFrontmatter(frontmatter: FeatureFrontmatter): Promise<void> {
     if (!this._currentDocument) return
 
-    const { content } = this._parseDocument(this._currentDocument.getText())
-    const newText = this._serializeDocument(frontmatter, content)
+    const { content, extra } = this._parseDocument(this._currentDocument.getText())
+    const newText = this._serializeDocument(frontmatter, content, extra)
 
     const edit = new vscode.WorkspaceEdit()
     edit.replace(
@@ -179,14 +180,15 @@ export class FeatureHeaderProvider implements vscode.WebviewViewProvider {
     await vscode.workspace.applyEdit(edit)
   }
 
-  private _parseDocument(text: string): { frontmatter: FeatureFrontmatter; content: string } {
+  private _parseDocument(text: string): { frontmatter: FeatureFrontmatter; content: string; extra: string[] } {
     text = text.replace(/\r\n/g, '\n')
     const frontmatterMatch = text.match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/)
 
     if (!frontmatterMatch) {
       return {
         frontmatter: this._getDefaultFrontmatter(),
-        content: text
+        content: text,
+        extra: []
       }
     }
 
@@ -210,7 +212,6 @@ export class FeatureHeaderProvider implements vscode.WebviewViewProvider {
       id: getValue('id') || 'unknown',
       status: (getValue('status') as FeatureStatus) || 'backlog',
       priority: (getValue('priority') as Priority) || 'medium',
-      assignee: getValue('assignee') || null,
       epic: getValue('epic') || null,
       dueDate: getValue('dueDate') || null,
       created: getValue('created') || new Date().toISOString(),
@@ -220,7 +221,7 @@ export class FeatureHeaderProvider implements vscode.WebviewViewProvider {
       order: getValue('order') || 'a0'
     }
 
-    return { frontmatter, content: content.trim() }
+    return { frontmatter, content: content.trim(), extra: extraFrontmatterLines(frontmatterText) }
   }
 
   private _getDefaultFrontmatter(): FeatureFrontmatter {
@@ -229,7 +230,6 @@ export class FeatureHeaderProvider implements vscode.WebviewViewProvider {
       id: 'unknown',
       status: 'backlog',
       priority: 'medium',
-      assignee: null,
       epic: null,
       dueDate: null,
       created: now,
@@ -240,7 +240,7 @@ export class FeatureHeaderProvider implements vscode.WebviewViewProvider {
     }
   }
 
-  private _serializeDocument(frontmatter: FeatureFrontmatter, content: string): string {
+  private _serializeDocument(frontmatter: FeatureFrontmatter, content: string, extra: string[] = []): string {
     const updatedFrontmatter = {
       ...frontmatter,
       modified: new Date().toISOString()
@@ -251,7 +251,6 @@ export class FeatureHeaderProvider implements vscode.WebviewViewProvider {
       `id: "${updatedFrontmatter.id}"`,
       `status: "${updatedFrontmatter.status}"`,
       `priority: "${updatedFrontmatter.priority}"`,
-      `assignee: ${updatedFrontmatter.assignee ? `"${updatedFrontmatter.assignee}"` : 'null'}`,
       `epic: ${updatedFrontmatter.epic ? `"${updatedFrontmatter.epic}"` : 'null'}`,
       `dueDate: ${updatedFrontmatter.dueDate ? `"${updatedFrontmatter.dueDate}"` : 'null'}`,
       `created: "${updatedFrontmatter.created}"`,
@@ -259,6 +258,7 @@ export class FeatureHeaderProvider implements vscode.WebviewViewProvider {
       `completedAt: ${updatedFrontmatter.completedAt ? `"${updatedFrontmatter.completedAt}"` : 'null'}`,
       `labels: [${frontmatter.labels.map((l: string) => `"${l}"`).join(', ')}]`,
       `order: "${frontmatter.order}"`,
+      ...extra,
       '---',
       ''
     ].join('\n')

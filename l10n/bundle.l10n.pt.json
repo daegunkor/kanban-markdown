@@ -24,7 +24,6 @@
 
   "property.status": "Estado",
   "property.priority": "Prioridade",
-  "property.assignee": "Responsável",
   "property.dueDate": "Data limite",
   "property.labels": "Etiquetas",
   "property.epic": "Épico",
@@ -38,7 +37,6 @@
   "editor.deleteTicket": "Eliminar ticket",
   "editor.startWriting": "Comece a escrever...",
   "editor.addLabels": "Adicionar etiquetas...",
-  "editor.noAssignee": "Sem responsável",
   "editor.noEpic": "Sem épico",
 
   "create.title": "Criar funcionalidade",
@@ -49,8 +47,6 @@
 
   "toolbar.search": "Pesquisar funcionalidades...",
   "toolbar.allPriorities": "Todas as prioridades",
-  "toolbar.allAssignees": "Todos os responsáveis",
-  "toolbar.unassigned": "Sem responsável",
   "toolbar.allLabels": "Todas as etiquetas",
   "toolbar.unlabeled": "Sem etiqueta",
   "toolbar.labelsGroup": "Etiquetas",

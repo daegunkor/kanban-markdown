@@ -8,7 +8,6 @@ export interface Feature {
   id: string
   status: FeatureStatus
   priority: Priority
-  assignee: string | null
   epic: string | null
   dueDate: string | null
   created: string
@@ -18,6 +17,8 @@ export interface Feature {
   order: string
   content: string
   filePath: string
+  /** Frontmatter lines for keys the extension does not manage; written back unchanged. */
+  extraFrontmatter?: string[]
 }
 
 // Parse title from the first # heading in markdown content, falling back to the first line
@@ -73,7 +74,6 @@ export const DEFAULT_COLUMNS: KanbanColumn[] = [
 
 export interface CardDisplaySettings {
   showPriorityBadges: boolean
-  showAssignee: boolean
   showDueDate: boolean
   showLabels: boolean
   showEpic: boolean
@@ -108,7 +108,6 @@ export interface FeatureFrontmatter {
   id: string
   status: FeatureStatus
   priority: Priority
-  assignee: string | null
   epic: string | null
   dueDate: string | null
   created: string
@@ -120,7 +119,7 @@ export interface FeatureFrontmatter {
 
 export type WebviewMessage =
   | { type: 'ready' }
-  | { type: 'createFeature'; data: { status: FeatureStatus; priority: Priority; content: string; assignee: string | null; epic: string | null; dueDate: string | null; labels: string[] } }
+  | { type: 'createFeature'; data: { status: FeatureStatus; priority: Priority; content: string; epic: string | null; dueDate: string | null; labels: string[] } }
   | { type: 'moveFeature'; featureId: string; newStatus: string; newOrder: number }
   | { type: 'deleteFeature'; featureId: string }
   | { type: 'updateFeature'; featureId: string; updates: Partial<Feature> }

@@ -21,7 +21,6 @@ beforeEach(() => {
 
 const defaultSettings: CardDisplaySettings = {
   showPriorityBadges: true,
-  showAssignee: true,
   showDueDate: true,
   showLabels: true,
   showEpic: true,
@@ -41,7 +40,6 @@ function makeFeature(overrides: Partial<Feature> = {}): Feature {
     id: 'card-1',
     status: 'todo',
     priority: 'high',
-    assignee: 'lucio',
     epic: null,
     dueDate: null,
     created: '2026-01-01T00:00:00.000Z',
@@ -151,37 +149,6 @@ describe('FeatureCard — epic', () => {
     setSettings({ showEpic: false })
     render(<FeatureCard feature={makeFeature({ epic: 'Payments' })} onClick={() => {}} />)
     expect(screen.queryByText('Payments')).not.toBeInTheDocument()
-  })
-})
-
-// ---------------------------------------------------------------------------
-// Assignee
-// ---------------------------------------------------------------------------
-
-describe('FeatureCard — assignee', () => {
-  it('shows the assignee name when showAssignee is true', () => {
-    setSettings({ showAssignee: true })
-    render(<FeatureCard feature={makeFeature({ assignee: 'lucio' })} onClick={() => {}} />)
-    expect(screen.getByText('lucio')).toBeInTheDocument()
-  })
-
-  it('hides the assignee when showAssignee is false', () => {
-    setSettings({ showAssignee: false })
-    render(<FeatureCard feature={makeFeature({ assignee: 'lucio' })} onClick={() => {}} />)
-    expect(screen.queryByText('lucio')).not.toBeInTheDocument()
-  })
-
-  it('shows nothing when assignee is null', () => {
-    setSettings({ showAssignee: true })
-    render(<FeatureCard feature={makeFeature({ assignee: null })} onClick={() => {}} />)
-    // card still renders without throwing
-    expect(screen.getByRole('heading', { level: 3 })).toBeInTheDocument()
-  })
-
-  it('renders the initials from the assignee name', () => {
-    setSettings({ showAssignee: true })
-    render(<FeatureCard feature={makeFeature({ assignee: 'John Doe' })} onClick={() => {}} />)
-    expect(screen.getByText('JD')).toBeInTheDocument()
   })
 })
 

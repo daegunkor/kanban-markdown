@@ -42,7 +42,6 @@ function makeFeature(overrides: Partial<Feature> = {}): Feature {
     id: 'feat-1',
     status: 'backlog',
     priority: 'medium',
-    assignee: null,
     epic: null,
     dueDate: null,
     created: '2026-01-01T00:00:00.000Z',

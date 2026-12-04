@@ -3,7 +3,6 @@ import { useEditor, EditorContent } from '@tiptap/react'
 import { getMarkdown, markdownExtensions } from '../lib/markdownEditor'
 import {
   X,
-  User,
   ChevronDown,
   Tag,
   Plus,
@@ -19,7 +18,6 @@ import type { FeatureFrontmatter, Priority } from '../../shared/types'
 import { cn } from '../lib/utils'
 import { t } from '../lib/i18n'
 import { useStore } from '../store'
-import { AssigneeInput } from './AssigneeInput'
 import { EpicInput } from './EpicInput'
 
 interface FeatureEditorProps {
@@ -522,14 +520,6 @@ export function FeatureEditor({
                 dot: priorityDots[p]
               }))}
               onChange={(v) => handleFrontmatterUpdate({ priority: v as Priority })}
-            />
-          </PropertyRow>
-        )}
-        {cardSettings.showAssignee && (
-          <PropertyRow label={t('property.assignee')} icon={<User size={13} />}>
-            <AssigneeInput
-              value={currentFrontmatter.assignee || ''}
-              onChange={(v) => handleFrontmatterUpdate({ assignee: v || null })}
             />
           </PropertyRow>
         )}

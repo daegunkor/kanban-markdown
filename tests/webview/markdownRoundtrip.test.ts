@@ -189,7 +189,7 @@ describe('autosave echo', () => {
     expect(body.endsWith('- [ ] ')).toBe(true)
     const filePath = '/features/card.md'
     const written = serializeFeature({
-      id: 'card', status: 'todo', priority: 'medium', assignee: null, epic: null, dueDate: null,
+      id: 'card', status: 'todo', priority: 'medium', epic: null, dueDate: null,
       created: '2026-01-01T00:00:00.000Z', modified: '2026-01-01T00:00:00.000Z', completedAt: null,
       labels: [], order: 'a0', content: body, filePath
     })

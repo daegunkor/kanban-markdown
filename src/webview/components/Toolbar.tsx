@@ -42,14 +42,11 @@ export function Toolbar({
     setSearchQuery,
     priorityFilter,
     setPriorityFilter,
-    assigneeFilter,
-    setAssigneeFilter,
     labelFilter,
     setLabelFilter,
     dueDateFilter,
     setDueDateFilter,
     clearAllFilters,
-    getUniqueAssignees,
     getUniqueLabels,
     hasActiveFilters,
     layout,
@@ -59,7 +56,6 @@ export function Toolbar({
 
   const priorities = getPriorities()
   const dueDateOptions = getDueDateOptions()
-  const assignees = getUniqueAssignees()
   const labels = getUniqueLabels()
   const filtersActive = hasActiveFilters()
 
@@ -92,23 +88,6 @@ export function Toolbar({
           {priorities.map((p) => (
             <option key={p.value} value={p.value}>
               {p.label}
-            </option>
-          ))}
-        </select>
-      )}
-
-      {/* Assignee Filter */}
-      {cardSettings.showAssignee && (
-        <select
-          value={assigneeFilter}
-          onChange={(e) => setAssigneeFilter(e.target.value)}
-          className={selectClassName}
-        >
-          <option value="all">{t('toolbar.allAssignees')}</option>
-          <option value="unassigned">{t('toolbar.unassigned')}</option>
-          {assignees.map((a) => (
-            <option key={a} value={a}>
-              {a}
             </option>
           ))}
         </select>

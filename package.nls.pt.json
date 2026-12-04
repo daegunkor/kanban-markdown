@@ -27,7 +27,6 @@
   "config.columns.name.description": "Nome de exibição da coluna",
   "config.columns.color.description": "Cor do cabeçalho da coluna (formato hex)",
   "config.showPriorityBadges.description": "Mostrar crachás de prioridade nos cartões de funcionalidades.",
-  "config.showAssignee.description": "Mostrar responsável nos cartões de funcionalidades.",
   "config.showDueDate.description": "Mostrar data limite nos cartões de funcionalidades.",
   "config.showLabels.description": "Mostrar etiquetas nos cartões de funcionalidades e nos editores.",
   "config.showEpic.description": "Mostrar o épico (agrupamento principal) nos cartões e nos editores.",

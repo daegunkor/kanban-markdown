@@ -50,7 +50,6 @@ Each card is a markdown file with YAML frontmatter.
 </div>
 
 - Priority levels — Critical, High, Medium, Low with color-coded badges
-- Assignees
 - Due dates with smart formatting (Overdue, Today, Tomorrow, "5d", etc.)
 - Labels — multiple per card, shows up to 3 with "+X more"
 - Automatic created/modified timestamps
@@ -58,14 +57,14 @@ Each card is a markdown file with YAML frontmatter.
 
 ### Search & Filtering
 
-- Full-text search across content, IDs, assignees, and labels
-- Filter by priority, assignee, label, or due date
+- Full-text search across content, IDs, epics, and labels
+- Filter by priority, label, or due date
 - Due date filters — overdue, today, this week, or no date
 
 ### Editor Integration
 
 - Rich text editing with Tiptap
-- Inline frontmatter editing — dropdowns for status/priority, inputs for assignee/due date/labels
+- Inline frontmatter editing — dropdowns for status/priority, inputs for due date/labels
 - Auto-save on change
 - Auto-refresh when files change externally
 - Native markdown mode — open files in VS Code's built-in editor instead
@@ -80,7 +79,6 @@ Features live in `.devtool/features/` by default, organized into subfolders by s
 id: "implement-dark-mode-toggle-2026-01-25"
 status: "todo"
 priority: "high"
-assignee: "john"
 dueDate: "2026-01-25"
 created: "2026-01-25T10:30:00.000Z"
 modified: "2026-01-25T14:20:00.000Z"
@@ -105,7 +103,6 @@ Settings live under `kanban-markdown.*` in your VS Code/Cursor preferences.
 | `defaultStatus` | `backlog` | Default status for new features |
 | `columns` | *see below* | Customize column IDs, names, and colors |
 | `showPriorityBadges` | `true` | Show priority badges on cards |
-| `showAssignee` | `true` | Show assignee on cards |
 | `showDueDate` | `true` | Show due date on cards |
 | `showLabels` | `true` | Show labels on cards and in editors |
 | `showFileName` | `false` | Show the source markdown filename on cards |

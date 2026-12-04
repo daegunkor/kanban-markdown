@@ -8,7 +8,7 @@ import type { FeatureFrontmatter } from '../../../src/shared/types'
 
 const initialState = useStore.getState()
 const frontmatter: FeatureFrontmatter = {
-  id: 'custom', status: 'blocked', priority: 'medium', assignee: null, epic: null,
+  id: 'custom', status: 'blocked', priority: 'medium', epic: null,
   dueDate: null, created: '', modified: '', completedAt: null, labels: [], order: 'a0'
 }
 

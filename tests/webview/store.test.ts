@@ -17,7 +17,6 @@ function makeFeature(overrides: Partial<Feature> = {}): Feature {
     id: 'f1',
     status: 'todo',
     priority: 'medium',
-    assignee: null,
     epic: null,
     dueDate: null,
     created: '2026-01-01T00:00:00.000Z',
@@ -99,9 +98,9 @@ describe('getFeaturesByStatus', () => {
 
 describe('getFilteredFeaturesByStatus', () => {
   beforeEach(() => {
-    useStore.getState().addFeature(makeFeature({ id: 'high', status: 'todo', priority: 'high', assignee: 'alice', labels: ['frontend'], order: 'a0' }))
-    useStore.getState().addFeature(makeFeature({ id: 'low',  status: 'todo', priority: 'low',  assignee: 'bob',   labels: ['backend'],  order: 'a1' }))
-    useStore.getState().addFeature(makeFeature({ id: 'done', status: 'done', priority: 'high', assignee: 'alice', labels: [],           order: 'a0' }))
+    useStore.getState().addFeature(makeFeature({ id: 'high', status: 'todo', priority: 'high', labels: ['frontend'], order: 'a0' }))
+    useStore.getState().addFeature(makeFeature({ id: 'low',  status: 'todo', priority: 'low',  labels: ['backend'],  order: 'a1' }))
+    useStore.getState().addFeature(makeFeature({ id: 'done', status: 'done', priority: 'high', labels: [],           order: 'a0' }))
   })
 
   it('returns all features for the status when no filters are active', () => {
@@ -113,21 +112,6 @@ describe('getFilteredFeaturesByStatus', () => {
     const results = useStore.getState().getFilteredFeaturesByStatus('todo')
     expect(results).toHaveLength(1)
     expect(results[0].id).toBe('high')
-  })
-
-  it('filters by assignee', () => {
-    useStore.setState({ assigneeFilter: 'bob' })
-    const results = useStore.getState().getFilteredFeaturesByStatus('todo')
-    expect(results).toHaveLength(1)
-    expect(results[0].id).toBe('low')
-  })
-
-  it('filters unassigned features', () => {
-    useStore.getState().addFeature(makeFeature({ id: 'unassigned', status: 'todo', assignee: null, order: 'a2' }))
-    useStore.setState({ assigneeFilter: 'unassigned' })
-    const results = useStore.getState().getFilteredFeaturesByStatus('todo')
-    expect(results).toHaveLength(1)
-    expect(results[0].id).toBe('unassigned')
   })
 
   it('filters by label', () => {
@@ -151,13 +135,6 @@ describe('getFilteredFeaturesByStatus', () => {
     const results = useStore.getState().getFilteredFeaturesByStatus('todo')
     expect(results).toHaveLength(1)
     expect(results[0].id).toBe('searchable')
-  })
-
-  it('filters by search query against assignee', () => {
-    useStore.setState({ searchQuery: 'alice' })
-    const results = useStore.getState().getFilteredFeaturesByStatus('todo')
-    expect(results).toHaveLength(1)
-    expect(results[0].id).toBe('high')
   })
 
   it('filters out features without a due date when dueDateFilter is "no-date"', () => {
@@ -201,12 +178,11 @@ describe('toggleColumnCollapsed', () => {
 
 describe('clearAllFilters', () => {
   it('resets all active filters to their defaults', () => {
-    useStore.setState({ searchQuery: 'foo', priorityFilter: 'high', assigneeFilter: 'alice', labelFilter: 'label:frontend', dueDateFilter: 'overdue' })
+    useStore.setState({ searchQuery: 'foo', priorityFilter: 'high', labelFilter: 'label:frontend', dueDateFilter: 'overdue' })
     useStore.getState().clearAllFilters()
-    const { searchQuery, priorityFilter, assigneeFilter, labelFilter, dueDateFilter } = useStore.getState()
+    const { searchQuery, priorityFilter, labelFilter, dueDateFilter } = useStore.getState()
     expect(searchQuery).toBe('')
     expect(priorityFilter).toBe('all')
-    expect(assigneeFilter).toBe('all')
     expect(labelFilter).toBe('all')
     expect(dueDateFilter).toBe('all')
   })
@@ -233,18 +209,8 @@ describe('hasActiveFilters', () => {
 })
 
 // ---------------------------------------------------------------------------
-// getUniqueAssignees / getUniqueLabels
+// getUniqueLabels
 // ---------------------------------------------------------------------------
-
-describe('getUniqueAssignees', () => {
-  it('returns sorted unique assignees, ignoring nulls', () => {
-    useStore.getState().addFeature(makeFeature({ id: '1', assignee: 'charlie' }))
-    useStore.getState().addFeature(makeFeature({ id: '2', assignee: 'alice' }))
-    useStore.getState().addFeature(makeFeature({ id: '3', assignee: 'alice' }))
-    useStore.getState().addFeature(makeFeature({ id: '4', assignee: null }))
-    expect(useStore.getState().getUniqueAssignees()).toEqual(['alice', 'charlie'])
-  })
-})
 
 describe('getUniqueLabels', () => {
   it('returns sorted unique labels across all features', () => {

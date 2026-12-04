@@ -12,7 +12,6 @@ interface KanbanState {
   locale: string
   searchQuery: string
   priorityFilter: Priority | 'all'
-  assigneeFilter: string | 'all'
   labelFilter: string | 'all'
   dueDateFilter: DueDateFilter
   layout: LayoutMode
@@ -28,7 +27,6 @@ interface KanbanState {
   setCardSettings: (settings: CardDisplaySettings) => void
   setSearchQuery: (query: string) => void
   setPriorityFilter: (priority: Priority | 'all') => void
-  setAssigneeFilter: (assignee: string | 'all') => void
   setLabelFilter: (label: string | 'all') => void
   setDueDateFilter: (filter: DueDateFilter) => void
   setLayout: (layout: LayoutMode) => void
@@ -45,7 +43,6 @@ interface KanbanState {
   removeFeature: (id: string) => void
   getFeaturesByStatus: (status: FeatureStatus, epicLane?: string | null) => Feature[]
   getFilteredFeaturesByStatus: (status: FeatureStatus, epicLane?: string | null) => Feature[]
-  getUniqueAssignees: () => string[]
   getUniqueLabels: () => string[]
   getUniqueEpics: () => string[]
   hasActiveFilters: () => boolean
@@ -94,7 +91,6 @@ export const useStore = create<KanbanState>((set, get) => ({
   locale: 'en',
   searchQuery: '',
   priorityFilter: 'all',
-  assigneeFilter: 'all',
   labelFilter: 'all',
   dueDateFilter: 'all',
   layout: 'horizontal',
@@ -103,7 +99,6 @@ export const useStore = create<KanbanState>((set, get) => ({
   collapsedEpics: new Set<string>(),
   cardSettings: {
     showPriorityBadges: true,
-    showAssignee: true,
     showDueDate: true,
     showLabels: true,
     showEpic: true,
@@ -122,7 +117,6 @@ export const useStore = create<KanbanState>((set, get) => ({
   setCardSettings: (settings) => set({ cardSettings: settings }),
   setSearchQuery: (query) => set({ searchQuery: query }),
   setPriorityFilter: (priority) => set({ priorityFilter: priority }),
-  setAssigneeFilter: (assignee) => set({ assigneeFilter: assignee }),
   setLabelFilter: (label) => set({ labelFilter: label }),
   setDueDateFilter: (filter) => set({ dueDateFilter: filter }),
   setLayout: (layout) => set({ layout }),
@@ -153,8 +147,7 @@ export const useStore = create<KanbanState>((set, get) => ({
     set({
       searchQuery: '',
       priorityFilter: 'all',
-      assigneeFilter: 'all',
-      labelFilter: 'all',
+          labelFilter: 'all',
       dueDateFilter: 'all'
     }),
 
@@ -185,7 +178,6 @@ export const useStore = create<KanbanState>((set, get) => ({
       features,
       searchQuery,
       priorityFilter,
-      assigneeFilter,
       labelFilter,
       dueDateFilter
     } = get()
@@ -197,15 +189,6 @@ export const useStore = create<KanbanState>((set, get) => ({
 
         // Priority filter
         if (priorityFilter !== 'all' && f.priority !== priorityFilter) return false
-
-        // Assignee filter
-        if (assigneeFilter !== 'all') {
-          if (assigneeFilter === 'unassigned') {
-            if (f.assignee) return false
-          } else if (f.assignee !== assigneeFilter) {
-            return false
-          }
-        }
 
         // Label filter
         if (labelFilter === 'unlabeled') {
@@ -234,7 +217,6 @@ export const useStore = create<KanbanState>((set, get) => ({
           return (
             f.content.toLowerCase().includes(query) ||
             f.id.toLowerCase().includes(query) ||
-            (f.assignee && f.assignee.toLowerCase().includes(query)) ||
             (f.epic && f.epic.toLowerCase().includes(query)) ||
             f.labels.some((l) => l.toLowerCase().includes(query))
           )
@@ -243,15 +225,6 @@ export const useStore = create<KanbanState>((set, get) => ({
         return true
       })
       .sort((a, b) => (a.order < b.order ? -1 : a.order > b.order ? 1 : 0))
-  },
-
-  getUniqueAssignees: () => {
-    const { features } = get()
-    const assignees = new Set<string>()
-    features.forEach((f) => {
-      if (f.assignee) assignees.add(f.assignee)
-    })
-    return Array.from(assignees).sort()
   },
 
   getUniqueLabels: () => {
@@ -277,14 +250,12 @@ export const useStore = create<KanbanState>((set, get) => ({
     const {
       searchQuery,
       priorityFilter,
-      assigneeFilter,
       labelFilter,
       dueDateFilter
     } = get()
     return (
       searchQuery !== '' ||
       priorityFilter !== 'all' ||
-      assigneeFilter !== 'all' ||
       labelFilter !== 'all' ||
       dueDateFilter !== 'all'
     )

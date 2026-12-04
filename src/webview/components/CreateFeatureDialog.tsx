@@ -1,9 +1,8 @@
 import { useState, useEffect, useRef, useMemo } from 'react'
-import { AssigneeInput } from './AssigneeInput'
 import { EpicInput } from './EpicInput'
 import { useEditor, EditorContent } from '@tiptap/react'
 import { getMarkdown, markdownExtensions } from '../lib/markdownEditor'
-import { X, ChevronDown, User, Tag, Check, CircleDot, Signal, Calendar, Layers } from 'lucide-react'
+import { X, ChevronDown, Tag, Check, CircleDot, Signal, Calendar, Layers } from 'lucide-react'
 import type { FeatureStatus, Priority } from '../../shared/types'
 import { useStore } from '../store'
 import { cn } from '../lib/utils'
@@ -17,7 +16,6 @@ interface CreateFeatureDialogProps {
     status: FeatureStatus
     priority: Priority
     content: string
-    assignee: string | null
     epic: string | null
     dueDate: string | null
     labels: string[]
@@ -296,7 +294,6 @@ function CreateFeatureDialogContent({
     return columns.some(column => column.id === preferred) ? preferred : columns[0]?.id ?? preferred
   })
   const [priority, setPriority] = useState<Priority>(cardSettings.defaultPriority)
-  const [assignee, setAssignee] = useState('')
   const [dueDate, setDueDate] = useState('')
   const [labels, setLabels] = useState<string[]>([])
   const [epic, setEpic] = useState('')
@@ -327,7 +324,6 @@ function CreateFeatureDialogContent({
       status,
       priority,
       content,
-      assignee: assignee.trim() || null,
       epic: epic.trim() || null,
       dueDate: dueDate || null,
       labels
@@ -418,11 +414,6 @@ function CreateFeatureDialogContent({
                 }))}
                 onChange={(v) => setPriority(v as Priority)}
               />
-            </PropertyRow>
-          )}
-          {cardSettings.showAssignee && (
-            <PropertyRow label={t('property.assignee')} icon={<User size={13} />}>
-              <AssigneeInput value={assignee} onChange={setAssignee} />
             </PropertyRow>
           )}
           {cardSettings.showEpic && (

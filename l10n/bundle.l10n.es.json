@@ -24,7 +24,6 @@
 
   "property.status": "Estado",
   "property.priority": "Prioridad",
-  "property.assignee": "Asignado",
   "property.dueDate": "Fecha límite",
   "property.labels": "Etiquetas",
   "property.epic": "Épica",
@@ -38,7 +37,6 @@
   "editor.deleteTicket": "Eliminar ticket",
   "editor.startWriting": "Empieza a escribir...",
   "editor.addLabels": "Añadir etiquetas...",
-  "editor.noAssignee": "Sin asignar",
   "editor.noEpic": "Sin épica",
 
   "create.title": "Crear función",
@@ -49,8 +47,6 @@
 
   "toolbar.search": "Buscar funciones...",
   "toolbar.allPriorities": "Todas las prioridades",
-  "toolbar.allAssignees": "Todos los asignados",
-  "toolbar.unassigned": "Sin asignar",
   "toolbar.allLabels": "Todas las etiquetas",
   "toolbar.unlabeled": "Sin etiqueta",
   "toolbar.labelsGroup": "Etiquetas",

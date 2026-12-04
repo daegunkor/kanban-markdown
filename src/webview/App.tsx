@@ -269,7 +269,6 @@ function App(): React.JSX.Element {
     status: FeatureStatus
     priority: Priority
     content: string
-    assignee: string | null
     epic: string | null
     dueDate: string | null
     labels: string[]

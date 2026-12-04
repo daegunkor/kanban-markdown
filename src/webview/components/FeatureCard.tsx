@@ -2,7 +2,6 @@ import { Calendar, Check, FileText, Layers } from 'lucide-react'
 import { getTitleFromContent } from '../../shared/types'
 import type { Feature, Priority } from '../../shared/types'
 import { epicThemeFromName } from '../../shared/epicColor'
-import { assigneeThemeFromName } from '../../shared/assigneeColor'
 import { useStore } from '../store'
 import { t } from '../lib/i18n'
 
@@ -89,8 +88,6 @@ export function FeatureCard({ feature, onClick, isDragging }: FeatureCardProps) 
 
   const epicTrimmed = feature.epic?.trim()
   const epicTheme = epicTrimmed ? epicThemeFromName(epicTrimmed, isDarkMode) : null
-  const assigneeTrimmed = feature.assignee?.trim()
-  const assigneeTheme = assigneeTrimmed ? assigneeThemeFromName(assigneeTrimmed, isDarkMode) : null
   return (
     <div
       onClick={onClick}
@@ -167,22 +164,7 @@ export function FeatureCard({ feature, onClick, isDragging }: FeatureCardProps) 
 
       {/* Footer */}
       <div className="flex items-center justify-between gap-2 text-xs mt-auto">
-        <div className="flex items-center gap-1 flex-1 min-w-0">
-          {cardSettings.showAssignee && assigneeTrimmed && assigneeTrimmed !== 'null' && assigneeTheme && (
-            <div className="flex items-center gap-1.5 min-w-0" style={{ color: assigneeTheme.nameForeground }}>
-              <span
-                className="shrink-0 w-4 h-4 rounded-full flex items-center justify-center text-[8px] font-bold"
-                style={{
-                  background: assigneeTheme.badgeBackground,
-                  color: assigneeTheme.badgeForeground
-                }}
-              >
-                {assigneeTrimmed.split(/\s+/).map((w: string) => w[0]).join('').toUpperCase().slice(0, 2)}
-              </span>
-              <span className="truncate">{assigneeTrimmed}</span>
-            </div>
-          )}
-        </div>
+        <div className="flex-1 min-w-0" />
         {cardSettings.showDueDate && dueInfo && (
           <div className={`flex items-center gap-1 ${dueInfo.className}`}>
             <Calendar size={12} />

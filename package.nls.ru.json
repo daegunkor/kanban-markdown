@@ -27,7 +27,6 @@
   "config.columns.name.description": "Отображаемое название колонки",
   "config.columns.color.description": "Цвет заголовка колонки (в формате hex)",
   "config.showPriorityBadges.description": "Показывать значки приоритета на карточках задач.",
-  "config.showAssignee.description": "Показывать исполнителя на карточках задач.",
   "config.showDueDate.description": "Показывать срок на карточках задач.",
   "config.showLabels.description": "Показывать метки на карточках задач и в редакторе.",
   "config.showEpic.description": "Показывать эпик (родительскую группу) на карточках задач и в редакторе.",

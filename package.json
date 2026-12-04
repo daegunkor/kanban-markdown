@@ -212,11 +212,6 @@
           "default": true,
           "description": "%config.showPriorityBadges.description%"
         },
-        "kanban-markdown.showAssignee": {
-          "type": "boolean",
-          "default": true,
-          "description": "%config.showAssignee.description%"
-        },
         "kanban-markdown.showDueDate": {
           "type": "boolean",
           "default": true,

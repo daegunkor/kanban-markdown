@@ -24,7 +24,6 @@
 
   "property.status": "Статус",
   "property.priority": "Приоритет",
-  "property.assignee": "Исполнитель",
   "property.dueDate": "Срок",
   "property.labels": "Метки",
   "property.epic": "Эпик",
@@ -38,7 +37,6 @@
   "editor.deleteTicket": "Удалить задачу",
   "editor.startWriting": "Начните печатать...",
   "editor.addLabels": "Добавить метки...",
-  "editor.noAssignee": "Нет исполнителя",
   "editor.noEpic": "Нет эпика",
 
   "create.title": "Создать задачу",
@@ -49,8 +47,6 @@
 
   "toolbar.search": "Поиск задач...",
   "toolbar.allPriorities": "Все приоритеты",
-  "toolbar.allAssignees": "Все исполнители",
-  "toolbar.unassigned": "Без исполнителя",
   "toolbar.allLabels": "Все метки",
   "toolbar.unlabeled": "Без меток",
   "toolbar.labelsGroup": "Метки",
